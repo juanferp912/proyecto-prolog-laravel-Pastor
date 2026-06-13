@@ -1,0 +1,29 @@
+services:
+  # Servidor de Prolog
+  prolog-service:
+    build: ./prolog
+    container_name: prolog_app
+    ports:
+      - "5001:5001"
+    volumes:
+      - ./prolog:/app
+    networks:
+      - juego-network
+
+  # Servidor de Laravel
+  laravel-service:
+    image: bitnami/laravel:latest
+    container_name: laravel_app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./laravel-app:/app
+    command: php artisan serve --host=0.0.0.0 --port=8000
+    depends_on:
+      - prolog-service
+    networks:
+      - juego-network
+
+networks:
+  juego-network:
+    driver: bridge
